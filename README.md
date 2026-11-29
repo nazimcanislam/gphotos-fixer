@@ -21,12 +21,14 @@ Google Takeout exports are a mess: inconsistently named JSON sidecars, truncated
   - Extension truncated: `photo.jp.json`
   - Trailing punctuation: `photo_.mp4` → `photo.json`
   - Duplicate copies sharing one JSON: `lp_image (21)(1).jpeg` → `lp_image (21).jpeg.json`
+  - Edited copies (no JSON of their own): `IMG_0204-edited.JPG` → `IMG_0204.JPG.supplemental-metadata.json` — localized suffixes such as `-düzenlendi` or `-bearbeitet` work too
 - **Windows MAX_PATH safe** — uses `os.listdir()` instead of `glob()` to avoid path truncation issues
 - **Duplicate detection** — MD5 hash check; skips identical files, renames conflicting ones
 - **Future-date detection** — files with timestamps beyond the current year go to `suspicious_date/`
 - **Dry-run mode** — preview what would happen without writing a single byte
 - **Source/output count verification** — warns you if files are missing from the output
 - **Optional EXIF fallback** — reads `DateTimeOriginal` via Pillow when JSON is absent
+- **Video metadata fallback** — reads the creation time from MP4/MOV/M4V/3GP containers (no extra dependency)
 - **Filename pattern fallback** — extracts dates from patterns like `IMG_20230615_143000`
 - **Flat mode (`--flat`)** — fix dates in *any* folder of photos/videos, not just a Takeout export. Useful when a file transfer (SD card, cloud sync, etc.) reset your timestamps but left EXIF data intact
 - **Cross-platform** — gphotos-fixer is a CLI program that can run on Windows, macOS and Linux.
@@ -169,7 +171,9 @@ For each file, the following sources are tried in order:
 
 1. **Takeout JSON sidecar** — `photoTakenTime` or `creationTime` field
 2. **EXIF metadata** — `DateTimeOriginal` (requires Pillow)
-3. **Filename patterns** — e.g. `IMG_20230615_143022`, `2023-06-15`, `1702044110343`
+3. **Video container metadata** — creation time of MP4/MOV/M4V/3GP files
+4. **The original file** — for Google Photos edited copies (`IMG_0204-edited.JPG`), which have no JSON and usually no EXIF, the date of `IMG_0204.JPG` next to it is used
+5. **Filename patterns** — e.g. `IMG_20230615_143022`, `2023-06-15`, `1702044110343`
 
 If none of these yield a valid date, the file is placed in `unknown_date/`.
 

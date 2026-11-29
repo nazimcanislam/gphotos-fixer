@@ -21,12 +21,14 @@ Google Takeout dışa aktarmaları bir kaos: tutarsız JSON sidecar isimleri, Wi
   - Uzantı kesik: `foto.jp.json`
   - Sonda noktalama: `foto_.mp4` → `foto.json`
   - JSON'u paylaşan kopyalar: `lp_image (21)(1).jpeg` → `lp_image (21).jpeg.json`
+  - Düzenlenmiş kopyalar (kendi JSON'u yoktur): `IMG_0204-edited.JPG` → `IMG_0204.JPG.supplemental-metadata.json` — `-düzenlendi`, `-bearbeitet` gibi yerelleştirilmiş ekler de çalışır
 - **Windows MAX_PATH güvenli** — yol kesme sorunlarını önlemek için `glob()` yerine `os.listdir()` kullanılır
 - **Duplicate tespiti** — MD5 hash kontrolü; aynı dosyaları atlar, çakışanları yeniden adlandırır
 - **Gelecek tarih tespiti** — geçerli yıldan büyük timestamp'li dosyalar `suspicious_date/` klasörüne alınır
 - **Dry-run modu** — tek bir byte yazmadan ne olacağını önizle
 - **Kaynak/çıktı sayısı doğrulama** — eksik dosya varsa uyarır
 - **Opsiyonel EXIF fallback** — JSON yoksa Pillow aracılığıyla `DateTimeOriginal` okur
+- **Video metadata fallback** — MP4/MOV/M4V/3GP dosyalarının içindeki oluşturma tarihini okur (ek bağımlılık gerekmez)
 - **Dosya adı pattern fallback** — `IMG_20230615_143000`, `2023-06-15`, `1702044110343` gibi kalıplardan tarih çıkarır
 - **Düz klasör modu (`--flat`)** — sadece Takeout arşivleri değil, *herhangi bir* fotoğraf/video klasöründeki tarihleri düzeltir. SD karta taşıma, bulut senkronizasyonu gibi işlemler dosya tarihini bozduğunda ama EXIF verisi sağlam kaldığında işe yarar
 
@@ -168,7 +170,9 @@ Her dosya için şu kaynaklar sırayla denenir:
 
 1. **Takeout JSON sidecar** — `photoTakenTime` veya `creationTime` alanı
 2. **EXIF metadata** — `DateTimeOriginal` (Pillow gerektirir)
-3. **Dosya adı pattern'ları** — `IMG_20230615_143022`, `2023-06-15`, `1702044110343` gibi
+3. **Video container metadata** — MP4/MOV/M4V/3GP dosyalarının oluşturma tarihi
+4. **Orijinal dosya** — Google Fotoğraflar'ın düzenlenmiş kopyalarında (`IMG_0204-edited.JPG`) JSON ve çoğunlukla EXIF bulunmaz; yanındaki `IMG_0204.JPG` dosyasının tarihi kullanılır
+5. **Dosya adı pattern'ları** — `IMG_20230615_143022`, `2023-06-15`, `1702044110343` gibi
 
 Hiçbirinden geçerli tarih elde edilemezse dosya `unknown_date/` klasörüne koyulur.
 

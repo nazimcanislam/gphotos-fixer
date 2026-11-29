@@ -7,7 +7,9 @@ Priority order:
   1. Google Takeout companion JSON  (most reliable)
   2. EXIF metadata                  (requires Pillow; images only)
   3. Video container metadata       (MP4/MOV/M4V/3GP 'mvhd' box; no dependency)
-  4. Filename pattern matching      (best-effort fallback)
+  4. The original file's own data   (for Google Photos "-edited" copies, which
+                                     have no JSON and usually no EXIF)
+  5. Filename pattern matching      (best-effort fallback)
 """
 
 import json
@@ -15,7 +17,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .finder import find_json
+from .finder import find_json, original_candidates
 
 try:
     from PIL import Image
@@ -191,7 +193,7 @@ def from_filename(filename: str) -> datetime | None:
     return None
 
 
-def resolve(photo_path: Path) -> datetime | None:
+def resolve(photo_path: Path, _follow_original: bool = True) -> datetime | None:
     """
     Return the best available capture date for *photo_path*.
     Returns None if no date can be determined.
@@ -209,6 +211,15 @@ def resolve(photo_path: Path) -> datetime | None:
     dt = from_video_metadata(photo_path)
     if dt:
         return dt
+
+    # Edited copy (IMG_0204-edited.JPG): Google re-encodes it and drops EXIF
+    # and the sidecar, so borrow the date of the original sitting next to it.
+    if _follow_original:
+        for original in original_candidates(photo_path):
+            if original.exists():
+                dt = resolve(original, _follow_original=False)
+                if dt:
+                    return dt
 
     return from_filename(photo_path.name)
 

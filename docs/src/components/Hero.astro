@@ -1,3 +1,9 @@
+---
+import schemaData from "../data/schema.json";
+
+const softwareVersion: string = schemaData.softwareVersion;
+---
+
 <style>
   .hero {
     display: flex;
@@ -37,7 +43,7 @@
 </style>
 
 <section class="section-wrap hero">
-  <div class="badge">v0.4.0 · MIT · Python 3.10+</div>
+  <div class="badge">v{softwareVersion} · MIT · Python 3.10+</div>
 
   <div class="hero-badges">
     <!-- Stars -->

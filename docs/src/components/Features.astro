@@ -54,6 +54,15 @@
     </div>
 
     <div class="feature">
+      <div class="feature-title">✏️ Edited copies</div>
+      <div class="feature-desc">
+        Edited photos like <code>IMG_0204-edited.JPG</code> have no JSON of their own —
+        they inherit the original's metadata, including localized suffixes
+        (<code>-düzenlendi</code>, <code>-bearbeitet</code>, …).
+      </div>
+    </div>
+
+    <div class="feature">
       <div class="feature-title">🪞 Duplicate detection</div>
       <div class="feature-desc">
         <strong>MD5</strong> hash check skips identical files and renames conflicting ones
@@ -62,10 +71,10 @@
     </div>
 
     <div class="feature">
-      <div class="feature-title">🏷 3-tier date fallback</div>
+      <div class="feature-title">🏷 Multi-source date fallback</div>
       <div class="feature-desc">
-        JSON → EXIF (via Pillow) → filename pattern. If all fail, the file lands
-        in <code>unknown_date/</code>.
+        JSON → EXIF (via Pillow) → video metadata → original file (for edited copies) →
+        filename pattern. If all fail, the file lands in <code>unknown_date/</code>.
       </div>
     </div>
 

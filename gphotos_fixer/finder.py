@@ -16,6 +16,8 @@ Google Takeout is notorious for inconsistent JSON naming. Known patterns:
     photo_.mp4 → photo.json              trailing underscore in media name
     lp_image (21)(1).jpeg                 duplicate copies share one JSON
       → lp_image (21).jpeg.supplemental-metadata.json
+    IMG_0204-edited.JPG                   edited copy has NO JSON of its own;
+      → IMG_0204.JPG.supplemental-metadata.json  (the original's JSON)
 
 Rather than maintaining an ever-growing list of suffixes, we use
 os.listdir() and a prefix-match strategy, which handles all current and
@@ -27,6 +29,7 @@ so we deliberately avoid it here.
 
 import os
 import re
+import unicodedata
 from bisect import bisect_left
 from functools import lru_cache
 from pathlib import Path
@@ -47,7 +50,49 @@ def _index(parent: Path) -> tuple[frozenset[str], list[str]]:
     return frozenset(names), sorted(n for n in names if n.lower().endswith(".json"))
 
 
-def find_json(photo_path: Path) -> Path | None:
+# Google Photos writes an edited copy next to the original as
+# "<name>-edited.<ext>" (localized in non-English accounts). The edited copy
+# never gets a sidecar JSON of its own -- the metadata lives on the original.
+_EDITED_WORDS = frozenset({
+    "edited", "edit", "effects", "smile", "mix",               # en
+    "düzenlendi", "duzenlendi",                                # tr
+    "bearbeitet", "bewerkt", "modifié", "modifie", "éditée",   # de nl fr
+    "editado", "modificato", "edytowane", "redigerad",         # es/pt it pl sv
+    "redigeret", "muokattu",                                   # da fi
+})
+# "-" + letters (combining marks allowed so NFD names from macOS still match)
+_DASH_WORD_RE = re.compile(r"-((?:[^\W\d_]|[\u0300-\u036f])+)$")
+
+
+def original_candidates(photo_path: Path) -> list[Path]:
+    """
+    If *photo_path* looks like a Google Photos edited copy
+    (``IMG_0204-edited.JPG``), return the path its original would have
+    (``IMG_0204.JPG``); otherwise return [].
+
+    Known localized words are trusted. For an unknown word (a locale we
+    haven't listed) we only accept it when the original really exists next to
+    it, so a plain name like ``my-photo.jpg`` is never mistaken for an edit.
+    """
+    stem, suffix = photo_path.stem, photo_path.suffix
+    m = _DASH_WORD_RE.search(stem)
+    if not m:
+        return []
+    base = stem[:m.start()]
+    if not base:
+        return []
+    candidate = photo_path.with_name(base + suffix)
+    word = unicodedata.normalize("NFC", m.group(1)).lower()
+    if word in _EDITED_WORDS:
+        return [candidate]
+    try:
+        entries, _ = _index(photo_path.parent)
+    except OSError:
+        return []
+    return [candidate] if candidate.name in entries else []
+
+
+def find_json(photo_path: Path, _try_original: bool = True) -> Path | None:
     """
     Return the companion JSON metadata file for *photo_path*, or None.
 
@@ -58,6 +103,7 @@ def find_json(photo_path: Path) -> Path | None:
       4. Trailing copy index:      lp_image (21)(1).jpeg → lp_image (21).jpeg*.json
       5. All copy indices removed: lp_image (3)(1).jpeg → lp_image.jpeg*.json
       6. Truncated extension:      photo.jpg → photo.jp*.json, photo.j*.json
+      7. Edited copy:              photo-edited.jpg → (steps 1-6 for photo.jpg)
     """
     parent = photo_path.parent
     name   = photo_path.name    # e.g. lp_image (21)(1).jpeg
@@ -121,5 +167,12 @@ def find_json(photo_path: Path) -> Path | None:
         result = first_with_prefix(name[:-trim])
         if result:
             return result
+
+    # ── 7. Edited copy: IMG_0204-edited.JPG → JSON of IMG_0204.JPG ───────────
+    if _try_original:
+        for original in original_candidates(photo_path):
+            result = find_json(original, _try_original=False)
+            if result:
+                return result
 
     return None
