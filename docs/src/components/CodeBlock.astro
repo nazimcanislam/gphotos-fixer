@@ -1,0 +1,44 @@
+---
+interface Props {
+  code: string;
+}
+
+const { code } = Astro.props;
+
+// Satırları ayırıp yorum (#) ve komutları otomatik renklendiriyoruz
+const lines = code
+  .trim()
+  .split("\n")
+  .map((line) => {
+    if (line.trim().startsWith("#")) {
+      return `<span class="comment">${line}</span>`;
+    }
+    const [cmd, ...rest] = line.split(" ");
+    return `<span class="cmd">${cmd}</span>${rest.length ? " " + rest.join(" ") : ""}`;
+  });
+---
+
+<pre class="code-block"><code set:html={lines.join('\n')} /></pre>
+
+<style>
+  .code-block {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre;
+    padding: 1rem;
+    box-sizing: border-box;
+    background-color: var(--bg-card);
+  }
+
+  /* set:html ile basılan dinamik elemanlar için :global() gerekir */
+  .code-block :global(.cmd) {
+    color: var(--accent-color, #38bdf8);
+    font-weight: 600;
+  }
+
+  .code-block :global(.comment) {
+    color: var(--text-muted, #64748b);
+  }
+</style>

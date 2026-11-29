@@ -3,7 +3,7 @@
   .tree {
     display: flex;
     flex-direction: column;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: 0.82rem;
     line-height: 1.8;
     color: var(--fg-muted);
@@ -11,6 +11,9 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px 20px;
+    overflow-x: auto;
+    width: 100%;
+    text-wrap: nowrap;
   }
   .tree .hi {
     color: var(--fg);

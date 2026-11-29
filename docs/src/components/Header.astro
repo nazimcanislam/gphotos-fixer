@@ -1,6 +1,5 @@
 ---
-import { Picture } from "astro:assets";
-import logoImage from "../assets/logo.png";
+import LogoImage from "../assets/favicon.svg";
 ---
 
 <style>
@@ -37,7 +36,7 @@ import logoImage from "../assets/logo.png";
   }
 
   .navbar-brand span {
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: clamp(0.8125rem, 2.5vw, 1rem);
     color: var(--fg);
   }
@@ -52,7 +51,7 @@ import logoImage from "../assets/logo.png";
   .navbar-nav a {
     text-decoration: none;
     color: var(--fg-muted);
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: clamp(0.8125rem, 2.5vw, 1rem);
   }
 
@@ -64,14 +63,7 @@ import logoImage from "../assets/logo.png";
 <header>
   <nav>
     <a href="." class="navbar-brand">
-      <Picture
-        src={logoImage}
-        formats={["avif", "webp"]}
-        alt="Brand Image"
-        width={32}
-        height={32}
-        loading={"eager"}
-      />
+      <LogoImage />
       <span>gphotos<span style="color: var(--accent);">-fixer</span></span>
     </a>
 

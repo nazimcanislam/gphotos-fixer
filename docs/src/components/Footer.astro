@@ -1,6 +1,5 @@
 ---
-import { Picture } from "astro:assets";
-import logoImage from "../assets/logo.png";
+import LogoImage from "../assets/favicon.svg";
 ---
 
 <style>
@@ -36,7 +35,7 @@ import logoImage from "../assets/logo.png";
   }
 
   .footer-brand span {
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: clamp(0.8125rem, 2.5vw, 1rem);
     color: var(--fg);
   }
@@ -52,7 +51,7 @@ import logoImage from "../assets/logo.png";
   .footer-nav a {
     text-decoration: none;
     color: var(--fg-muted);
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     font-size: clamp(0.8125rem, 2.5vw, 1rem);
   }
 
@@ -63,7 +62,7 @@ import logoImage from "../assets/logo.png";
 
   .footer-div h3 {
     font-size: 1rem;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     color: var(--accent);
   }
 
@@ -76,7 +75,7 @@ import logoImage from "../assets/logo.png";
     padding: 12px 16px;
     border-top: 1px solid var(--border);
     font-size: 1rem;
-    font-family: var(--mono);
+    font-family: var(--font-mono);
     color: var(--fg-muted);
   }
 </style>
@@ -85,14 +84,7 @@ import logoImage from "../assets/logo.png";
   <div class="footer-inner">
     <div class="footer-div">
       <a href="." class="footer-brand">
-        <Picture
-          src={logoImage}
-          formats={["avif", "webp"]}
-          alt="Brand Image"
-          width={32}
-          height={32}
-          loading={"lazy"}
-        />
+        <LogoImage />
         <span>gphotos<span style="color: var(--accent);">-fixer</span></span>
       </a>
       <p>
