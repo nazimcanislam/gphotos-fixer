@@ -186,11 +186,11 @@ Hiçbirinden geçerli tarih elde edilemezse dosya `unknown_date/` klasörüne ko
 
 ## Aynı geliştiriciden
 
-Google Takeout fotoğraflarınızı kurtardınıza göre, şimdi sıkıştırmak isteyebilirsiniz.
+Google Takeout fotoğraflarınızı kurtardığınıza göre, şimdi kalite veya tarih kaybetmeden boyutlarını küçültmek isteyebilirsiniz.
 
-**[Shrinkify](https://github.com/nazimcanislam/shrinkify)**, aynı geliştirici tarafından yapılmış bir masaüstü uygulamasıdır. Medya kütüphanenizi — video, fotoğraf ve daha fazlasını — donanım hızlandırmalı kodlama kullanarak tekilleştirir ve sıkıştırır.
+**[ByteDiet](https://nazimcanislam.github.io/byte-diet/)** ([GitHub](https://github.com/nazimcanislam/byte-diet)), aynı geliştirici tarafından Tauri v2 + Rust ile yapılmış açık kaynaklı bir masaüstü uygulamasıdır. Fotoğraf ve video arşivinizi gerçek veri yoğunluğuna (BPP & Bayt/Piksel) göre denetler; yalnızca şişkin dosyaları GPU veya CPU hızlandırmasıyla sıkıştırırken EXIF verilerini, zaman damgalarını ve klasör yapısını eksiksiz korur.
 
-İki araç doğal bir akış oluşturur: `gphotos-fixer` Takeout arşivinizi düzenler, Shrinkify sonucu temizler.
+İki araç doğal bir akış oluşturur: `gphotos-fixer` Takeout arşivinizi düzenler, ByteDiet sonucu güvenle sıkıştırır.
 
 ---
 

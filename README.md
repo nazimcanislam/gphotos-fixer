@@ -193,11 +193,11 @@ Issues and PRs are welcome. If you encounter a JSON naming variant or edge case 
 
 ## Also by the author
 
-If you just rescued your photos from Google Takeout, you might want to compress them next.
+If you just rescued your photos from Google Takeout, you might want to shrink them next without losing quality or timestamps.
 
-**[Shrinkify](https://github.com/nazimcanislam/shrinkify)** is a desktop app (built by the same author) that deduplicates and compresses your media library — videos, images, and more — using hardware-accelerated encoding when available.
+**[ByteDiet](https://nazimcanislam.github.io/byte-diet/)** ([GitHub](https://github.com/nazimcanislam/byte-diet)) is an open-source desktop app (built by the same author in Tauri v2 + Rust) that audits your photo and video library by true data density (BPP & Bytes/Pixel) and safely compresses bloated files using GPU or CPU acceleration while preserving EXIF metadata, timestamps, and folder structure.
 
-The workflow pairs naturally: `gphotos-fixer` organizes your Takeout, Shrinkify cleans up the result.
+The workflow pairs naturally: `gphotos-fixer` organizes your Takeout, ByteDiet puts the result on a diet.
 
 ---
 
